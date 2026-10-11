@@ -1,0 +1,178 @@
+// Prisma schema for the Egyptian law firm platform.
+// Default provider is PostgreSQL for production. For quick local
+// development without a Postgres server, change provider to "sqlite"
+// and set DATABASE_URL="file:./dev.db" in your .env file.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  OWNER
+  EDITOR
+}
+
+enum LeadStatus {
+  NEW
+  IN_REVIEW
+  CONTACTED
+  COMPLETED
+  CANCELLED
+}
+
+enum LeadSource {
+  CONTACT_FORM
+  CONSULTATION_FORM
+  AI_ASSISTANT
+}
+
+enum ArticleStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Admin {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         AdminRole @default(EDITOR)
+  sessionVersion Int      @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  articles     Article[]
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  shortDesc   String
+  fullDesc    String
+  includes    String[] // what the service includes
+  clientNeeds String[] // typical client needs
+  icon        String   @default("scale")
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Lawyer {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  name          String
+  position      String
+  bio           String
+  practiceAreas String[]
+  photoUrl      String?
+  order         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  slug      String    @unique
+  name      String
+  articles  Article[]
+}
+
+model Article {
+  id            String        @id @default(cuid())
+  slug          String        @unique
+  title         String
+  excerpt       String
+  content       String
+  coverImageUrl String?
+  status        ArticleStatus @default(DRAFT)
+  readingTime   Int           @default(5)
+  metaTitle     String?
+  metaDesc      String?
+  publishedAt   DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  authorId      String?
+  author        Admin?        @relation(fields: [authorId], references: [id])
+  categoryId    String?
+  category      Category?     @relation(fields: [categoryId], references: [id])
+}
+
+model Faq {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  category  String   @default("عام")
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model Testimonial {
+  id        String   @id @default(cuid())
+  name      String
+  role      String?
+  content   String
+  isDemo    Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model ContactMessage {
+  id          String     @id @default(cuid())
+  name        String
+  phone       String
+  email       String
+  serviceType String?
+  message     String
+  status      LeadStatus @default(NEW)
+  createdAt   DateTime   @default(now())
+}
+
+model Consultation {
+  id             String     @id @default(cuid())
+  name           String
+  phone          String
+  email          String
+  service        String
+  preferredDate  DateTime?
+  preferredTime  String?
+  message        String?
+  status         LeadStatus @default(NEW)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+}
+
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  type      String // whatsapp_click | phone_click | contact_submit | consultation_submit | ai_message | page_view
+  path      String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([type, createdAt])
+}
+
+model ChatSession {
+  id        String        @id @default(cuid())
+  createdAt DateTime      @default(now())
+  messages  ChatMessage[]
+}
+
+model ChatMessage {
+  id        String      @id @default(cuid())
+  sessionId String
+  session   ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      String // user | assistant
+  content   String
+  createdAt DateTime    @default(now())
+}
+
+model SiteSetting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}

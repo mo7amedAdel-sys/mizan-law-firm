@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+build
+dist
+*.tsbuildinfo
+.env
+.env.*
+!/.env.example
+*.log
+.DS_Store
+prisma/dev.db
+prisma/dev.db-journal
+.vercel
+review/prisma-baseline-before-session-version.sql
