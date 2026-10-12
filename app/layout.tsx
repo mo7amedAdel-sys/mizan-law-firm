@@ -20,6 +20,10 @@ const arabicKufi = Noto_Kufi_Arabic({
 })
 
 export const metadata: Metadata = {
+  verification: {
+    google: 'ssml2miYEawebTlljpAEsMHndX8cAjTBYnw9ZQaji0o',
+  },
+
   metadataBase: new URL(SITE.url),
   title: {
     default: `${SITE.name} — ${SITE.tagline}`,
