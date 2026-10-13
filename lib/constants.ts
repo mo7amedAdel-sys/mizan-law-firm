@@ -6,7 +6,7 @@ export const SITE = {
   lawyerTitle: 'محامي حر لأعمال المحاماة والاستشارات القانونية',
   tagline: 'حماية الحقوق مسؤوليتنا',
   experience: 'أكثر من 25 عامًا في مجال المحاماة والاستشارات القانونية',
-  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://example-lawfirm.com',
+url: process.env.NEXT_PUBLIC_SITE_URL || 'https://mizan-law-firm-production.up.railway.app',
   phone: process.env.CONTACT_PHONE || '01002067205',
   // wa.me requires the international format (country code, no leading 0).
   // The office's WhatsApp number as given is 01099183335 -> 201099183335.
